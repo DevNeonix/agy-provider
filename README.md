@@ -1,49 +1,69 @@
-# agy-provider
+# 🚀 agy-provider
 
-Este es un plugin para **OpenCode** que sirve como alternativa nativa e integrada a **antigravity-cli** o **gemini-cli**. 
+[![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.0.0-blue.svg?style=flat-square&logo=node.js)](https://nodejs.org/)
+[![pnpm](https://img.shields.io/badge/package%20manager-pnpm-ff69b4.svg?style=flat-square&logo=pnpm)](https://pnpm.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![GitHub release](https://img.shields.io/github/v/release/DevNeonix/agy-provider?style=flat-square&color=success)](https://github.com/DevNeonix/agy-provider/releases)
 
-Permite que OpenCode se comunique directamente con la API de Antigravity (y acceda a modelos como Gemini, Claude y GPT-OSS gratis mediante tu cuenta de Google) sin necesidad de ejecutar herramientas CLI externas o proxies manuales en segundo plano.
+Este es un plugin para **[OpenCode](https://opencode.ai)** diseñado como una **alternativa nativa e integrada** a proxies o CLI externos como `antigravity-cli` o `gemini-cli`. 
 
----
-
-## ¿Por qué usar este plugin?
-
-- **Alternativa integrada:** Reemplaza el uso de proxies externos como `antigravity-cli` o `gemini-cli` para OpenCode.
-- **Autenticación nativa:** Realiza el flujo OAuth 2.0 con Google/Antigravity directamente desde la interfaz o el arranque de OpenCode.
-- **Gestión automática de tokens:** Refresca el token OAuth de forma transparente antes de que expire.
-- **Traducción al vuelo:** Levanta un proxy local temporal que traduce el formato de `@ai-sdk/google` al protocolo interno `v1internal` de Antigravity.
+Permite que OpenCode se comunique de forma directa con la API privada de **Antigravity** (dando acceso gratuito a modelos como Gemini, Claude y GPT-OSS con tu cuenta de Google) de manera fluida, sin necesidad de mantener procesos demonio o proxies locales corriendo en segundo plano manualmente.
 
 ---
 
-## Requisitos
-
-- [OpenCode](https://opencode.ai) instalado.
-- [Node.js](https://nodejs.org) 20+.
-- [pnpm](https://pnpm.io) (`npm i -g pnpm`).
-- Una cuenta de Google con acceso activo a [Antigravity](https://antigravity.ai).
+## 📌 Tabla de Contenidos
+- [⚡ ¿Por qué usar este plugin?](#-por-qué-usar-este-plugin)
+- [📋 Requisitos](#-requisitos)
+- [🔧 Instalación y Configuración](#-instalación-y-configuración)
+- [🤖 Modelos Soportados](#-modelos-soportados)
+- [💡 Uso](#-uso)
+- [⚙️ Arquitectura y Funcionamiento](#️-arquitectura-y-funcionamiento)
+- [🔄 Actualización](#-actualización)
+- [🚨 Solución de Problemas](#-solución-de-problemas)
 
 ---
 
-## Instalación y Configuración
+## ⚡ ¿Por qué usar este plugin?
 
-### 1. Clonar el repositorio
+> [!TIP]
+> Al integrarse directamente en el ciclo de vida de OpenCode, este plugin elimina la sobrecarga de dependencias externas en tu terminal de desarrollo.
 
+* **Nativo y Transparente:** Cero scripts de shell en background. El proxy se levanta y detiene junto con OpenCode.
+* **Autenticación Integrada:** Realiza el flujo completo de OAuth 2.0 (Google/Antigravity) desde la interfaz visual o al arrancar OpenCode.
+* **Auto-refresh de Tokens:** Refresca de manera automática el token OAuth antes de que expire (con almacenamiento persistente seguro).
+* **Sanitización de Esquemas:** Corrige inconsistencias de la API de Gemini (como en declaraciones de herramientas / schemas) al vuelo para evitar errores `INVALID_ARGUMENT`.
+
+---
+
+## 📋 Requisitos
+
+* [x] **OpenCode CLI** instalado de forma global.
+* [x] **Node.js** v20 o superior.
+* [x] Gestor de paquetes **pnpm** (`npm i -g pnpm`).
+* [x] Cuenta de Google con acceso activo al programa de **Antigravity**.
+
+---
+
+## 🔧 Instalación y Configuración
+
+### 1️⃣ Clonar el repositorio
 ```bash
 git clone https://github.com/DevNeonix/agy-provider.git
 cd agy-provider
 ```
 
-### 2. Instalar dependencias y compilar el proyecto
-
+### 2️⃣ Instalar dependencias y compilar
 ```bash
 pnpm install
 pnpm build
 ```
 
-### 3. Registrar el plugin en OpenCode
+### 3️⃣ Registrar el plugin en OpenCode
 
-Agrega la ruta absoluta del archivo compilado `dist/index.js` a tu archivo de configuración de OpenCode en `~/.config/opencode/opencode.json` (créalo si no existe):
+> [!IMPORTANT]
+> Debes indicar la **ruta absoluta** del archivo compilado en el archivo de configuración `~/.config/opencode/opencode.json` (créalo si no existe).
 
+Abre o edita tu configuración:
 ```json
 {
   "plugins": [
@@ -52,54 +72,62 @@ Agrega la ruta absoluta del archivo compilado `dist/index.js` a tu archivo de co
 }
 ```
 
-> **Nota:** Asegúrate de reemplazar `/ruta/absoluta/a/...` con la ubicación real donde clonaste el repositorio en tu máquina (por ejemplo, `/Users/usuario/agy-provider/dist/index.js`).
+> [!WARNING]
+> Recuerda cambiar `/ruta/absoluta/a/...` por la ruta real donde clonaste el proyecto.
+>
+> *Ejemplo en macOS/Linux:* `/Users/mi-usuario/proyectos/agy-provider/dist/index.js`  
+> *Ejemplo en Windows:* `C:/proyectos/agy-provider/dist/index.js`
 
-### 4. Iniciar OpenCode y autenticarse
-
-Ejecuta OpenCode en tu terminal:
-
+### 4️⃣ Iniciar OpenCode y autenticarse
+Ejecuta OpenCode normalmente:
 ```bash
 opencode
 ```
 
-Al detectar el plugin por primera vez, OpenCode te guiará para realizar el inicio de sesión:
-1. Selecciona **Antigravity** como proveedor.
-2. Haz clic en **Sign in with Google (Antigravity)**.
-3. Se abrirá tu navegador web habitual. Inicia sesión con la cuenta de Google vinculada a tu cuenta de Antigravity.
-4. Tras confirmar la autenticación, el navegador mostrará un mensaje de éxito y el token se guardará de forma automática en tu almacenamiento local de OpenCode.
+La primera vez, el sistema detectará el nuevo proveedor:
+1. Selecciona **Antigravity** como tu proveedor de IA.
+2. Presiona en **Sign in with Google (Antigravity)**.
+3. Se abrirá automáticamente una pestaña en tu navegador. Completa la autenticación con tu cuenta de Google habilitada.
+4. Tras ver la pantalla de confirmación exitosa, ya puedes regresar a la terminal. El token de sesión se guardará automáticamente de forma encriptada/segura.
 
 ---
 
-## Modelos Soportados
+## 🤖 Modelos Soportados
 
-El plugin expone los modelos de Antigravity mapeados a la API de Gemini:
+El plugin intercepta las llamadas y expone los siguientes endpoints de Antigravity emulando la estructura de la API oficial de Gemini:
 
-| Identificador del Modelo | Nombre del Modelo | Límite de Contexto |
-|---|---|---|
-| `gemini-3.5-flash-low` | Gemini 3.5 Flash (Low) | 1M tokens |
-| `gemini-3-flash` | Gemini 3.5 Flash (Medium) | 1M tokens |
-| `gemini-3.5-flash-high` | Gemini 3.5 Flash (High) | 1M tokens |
-| `gemini-3.1-pro-low` | Gemini 3.1 Pro (Low) | 2M tokens |
-| `claude-sonnet-4-6` | Claude Sonnet 4.6 (Thinking) | 200K tokens |
-| `claude-opus-4-6-thinking` | Claude Opus 4.6 (Thinking) | 200K tokens |
-| `gpt-oss-120b-medium` | GPT-OSS 120B (Medium) | 128K tokens |
+| Identificador del Modelo | Nombre en Interfaz | Límite de Contexto | Razonamiento (Thinking) |
+| :--- | :--- | :---: | :---: |
+| `gemini-3.5-flash-low` | Gemini 3.5 Flash (Low) | **1M** tokens | ✅ |
+| `gemini-3-flash` | Gemini 3.5 Flash (Medium) | **1M** tokens | ✅ |
+| `gemini-3.5-flash-high` | Gemini 3.5 Flash (High) | **1M** tokens | ✅ |
+| `gemini-3.1-pro-low` | Gemini 3.1 Pro (Low) | **2M** tokens | ✅ |
+| `claude-sonnet-4-6` | Claude Sonnet 4.6 (Thinking) | **200K** tokens | ✅ |
+| `claude-opus-4-6-thinking` | Claude Opus 4.6 (Thinking) | **200K** tokens | ✅ |
+| `gpt-oss-120b-medium` | GPT-OSS 120B (Medium) | **128K** tokens | ❌ |
 
 ---
 
-## Uso
+## 💡 Uso
 
-Una vez configurado y autenticado, puedes llamar a OpenCode usando cualquiera de los modelos listados:
+Puedes arrancar OpenCode y forzar el uso de uno de los modelos directamente desde tu consola:
 
 ```bash
-# Iniciar OpenCode usando Gemini 3.5 Flash (Low)
+# Iniciar usando Gemini 3.5 Flash (Low)
 opencode --model agy/gemini-3.5-flash-low
+
+# O simplemente inicia OpenCode y selecciona el modelo interactivamente
+opencode
 ```
 
 ---
 
-## Arquitectura y Funcionamiento
+## ⚙️ Arquitectura y Funcionamiento
 
-A diferencia del uso de `antigravity-cli` o `gemini-cli` que actúan como ejecutables globales/demonios, este plugin se carga dentro del propio ciclo de vida de OpenCode:
+<details>
+<summary><b>🔍 Haz clic para ver detalles técnicos de la arquitectura interna</b></summary>
+
+El flujo interno del plugin funciona dentro del proceso de OpenCode sin demonios globales:
 
 ```
 [OpenCode] ──(Carga Plugin)──> [Proxy Local en Puerto Aleatorio]
@@ -111,19 +139,46 @@ A diferencia del uso de `antigravity-cli` o `gemini-cli` que actúan como ejecut
     └─────────────────────────> [API de Antigravity]
 ```
 
-1. **Ciclo de vida integrado:** OpenCode carga el plugin y este levanta un servidor HTTP local en un puerto dinámico libre.
-2. **Compatibilidad:** Cuando realizas una consulta, `@ai-sdk/google` envía peticiones de Gemini hacia el proxy local.
-3. **Traducción y Sanitización:** El proxy intercepta la petición, sanitiza los esquemas de herramientas, remueve parámetros incompatibles y formatea el cuerpo como una petición `CAGenerateContentRequest`.
-4. **Seguridad y Headers:** Firma las peticiones usando las cabeceras requeridas (`User-Agent`, `Client-Metadata`, etc.) y el token del usuario final.
+1. **Gestión de Puertos:** Al arrancar, el plugin busca un puerto local libre de forma dinámica y levanta un servidor HTTP ligero sobre `127.0.0.1`.
+2. **Puente Gemini/v1internal:** `@ai-sdk/google` (usado por OpenCode) intenta consumir los endpoints estándar de la API pública de Gemini. El proxy intercepta estas llamadas y las convierte al protocolo protobuf interno `/v1internal:generateContent` de Google Cloud Code.
+3. **Firma e Identidad:** Inyecta las cabeceras requeridas (`User-Agent` de Antigravity CLI, metadatos del cliente, ID del proyecto Companion de Google Cloud) y firma la consulta usando el token OAuth dinámico obtenido en el flujo de inicio de sesión.
+</details>
 
 ---
 
-## Actualización
+## 🔄 Actualización
 
-Si hay cambios en el plugin, puedes actualizarlo de la siguiente manera:
+Para obtener las últimas mejoras y nuevos modelos del plugin:
 
 ```bash
 git pull
 pnpm build
 ```
 
+---
+
+## 🚨 Solución de Problemas
+
+<details>
+<summary><b>OAuth callback: Puerto 51121 ocupado o error al abrir el navegador</b></summary>
+
+El flujo de inicio de sesión requiere levantar un servidor temporal en el puerto `51121` de localhost para capturar el código de redirección de Google.
+Si este puerto está en uso por otra aplicación, la autenticación fallará. Asegúrate de que no haya otro proceso escuchando en ese puerto:
+
+```bash
+# macOS / Linux
+lsof -i :51121
+
+# Si hay algún proceso, puedes cerrarlo e intentar de nuevo.
+```
+</details>
+
+<details>
+<summary><b>Error "Push cannot contain secrets" al contribuir en Git</b></summary>
+
+Este plugin integra el `CLIENT_ID` y `CLIENT_SECRET` públicos extraídos del binario oficial de Antigravity para permitir la autenticación de los usuarios.
+Si intentas hacer `git push` a un fork propio y GitHub bloquea la subida por push-protection:
+1. Abre los enlaces que GitHub te provee en el mensaje de error de tu terminal.
+2. Selecciona **Permitir/Ignorar** indicando que son claves de cliente públicas incrustadas en un binario.
+3. Reintenta el `git push`.
+</details>
