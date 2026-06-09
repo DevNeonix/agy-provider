@@ -1,36 +1,22 @@
 {
-  "name": "opencode-agy-provider",
-  "version": "0.1.0",
-  "description": "Antigravity CLI (agy) provider plugin for Opencode",
-  "author": "",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist",
-    "README.md"
-  ],
-  "license": "MIT",
+  "name": "agy-provider",
+  "version": "1.0.0",
+  "description": "Antigravity OpenCode plugin — proxies @ai-sdk/google to the Antigravity API",
   "type": "module",
+  "main": "dist/index.js",
+  "exports": {
+    ".": "./dist/index.js"
+  },
   "scripts": {
     "build": "tsup",
-    "quota": "node quota.mjs",
-    "prepublishOnly": "npm run build"
-  },
-  "devDependencies": {
-    "@opencode-ai/plugin": "^1.2.20",
-    "@types/node": "^25.9.2",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3"
+    "dev": "tsup --watch"
   },
   "dependencies": {
     "@opencode-ai/plugin": "^1.2.20"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.2",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
   }
 }
