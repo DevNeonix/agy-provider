@@ -449,6 +449,17 @@ async function handleProxy(
     geminiBody["tools"] = sanitizeSchema(geminiBody["tools"]) as typeof geminiBody["tools"];
   }
 
+  // Strip generationConfig fields unsupported by Antigravity's v1internal proto.
+  // @ai-sdk/google sends thinkingConfig for reasoning models and responseModalities
+  // for newer Gemini API versions — both cause INVALID_ARGUMENT (400) upstream.
+  if (geminiBody["generationConfig"] && typeof geminiBody["generationConfig"] === "object") {
+    const gc = geminiBody["generationConfig"] as Record<string, unknown>;
+    delete gc["thinkingConfig"];
+    delete gc["responseModalities"];
+    delete gc["audioTimestamp"];
+    delete gc["speechConfig"];
+  }
+
   // Resolve auth token
   const incomingAuth = req.headers["authorization"] as string | undefined;
   const bearerToken = incomingAuth?.startsWith("Bearer ")
