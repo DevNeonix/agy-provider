@@ -1,7 +1,14 @@
 /**
- * Strip Antigravity-specific `thoughtSignature` blobs from response parts.
- * These are opaque compressed bytes — NOT the visible thinking text.
- * @ai-sdk/google doesn't understand them; ignoring them is safe.
+ * Strip Antigravity-specific `thoughtSignature` blobs from response parts,
+ * BUT only from thought/text parts — NOT from functionCall parts.
+ *
+ * Why: Antigravity attaches thoughtSignature to functionCall parts to link them
+ * to the preceding thinking chunk. If we strip it there, the next request that
+ * replays the conversation history will be rejected with:
+ *   "Function call is missing a thought_signature in functionCall parts."
+ *
+ * We still remove it from thought/text parts because @ai-sdk/google doesn't
+ * understand the opaque compressed bytes and ignoring them is safe there.
  */
 export function stripThoughtSignature(obj: Record<string, unknown>): void {
   const candidates = obj["candidates"] as Array<{
@@ -12,6 +19,9 @@ export function stripThoughtSignature(obj: Record<string, unknown>): void {
     const parts = cand.content?.parts;
     if (!Array.isArray(parts)) continue;
     for (const part of parts) {
+      // Keep thoughtSignature on functionCall parts — the API requires it in
+      // subsequent turns to correctly attribute which thought drove the call.
+      if ("functionCall" in part) continue;
       delete part["thoughtSignature"];
     }
   }
